@@ -626,12 +626,18 @@ function getSymmetryMirrors(bx, by) {
   const sx = document.getElementById('symX').checked;
   const sy = document.getElementById('symY').checked;
   const s4 = document.getElementById('sym4').checked;
+
+  // Fixed centered symmetry
+  const mx = -bx;
+  const my = -by;
+
   const pts = new Set();
-  pts.add(bx+','+by);
-  if (sx || s4) pts.add((-bx-1)+','+by);
-  if (sy || s4) pts.add(bx+','+(-by-1));
-  if (s4)       pts.add((-bx-1)+','+(-by-1));
-  if (sx && sy) pts.add((-bx-1)+','+(-by-1));
+  pts.add(`${bx},${by}`);
+
+  if (sx || s4) pts.add(`${mx},${by}`);
+  if (sy || s4) pts.add(`${bx},${my}`);
+  if (s4 || (sx && sy)) pts.add(`${mx},${my}`);
+
   return [...pts];
 }
 
