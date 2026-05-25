@@ -4,7 +4,7 @@ canvas.addEventListener('mousedown', e => {
     cw.style.cursor='grabbing'; return;
   }
   if(e.button===0&&(tool==='paint'||tool==='erase')) {
-    isPainting=true; lastKey=null;
+    isPainting=true; lastKey=null; lastPaintCell=null; strokeSnapshot=snap(); strokeChanged=false;
     paintMode = tool==='erase'?'remove':'add';
     const [sx,sy] = getPos(e); paintAt(sx,sy);
   }
@@ -19,8 +19,12 @@ canvas.addEventListener('mousemove', e => {
   if(isPainting) paintAt(sx,sy);
   else if(changedHover) draw();
 });
-canvas.addEventListener('mouseup', () => { isPainting=false; isPanning=false; cw.style.cursor=tool==='pan'?'grab':'crosshair'; draw(); });
-canvas.addEventListener('mouseleave', () => { cbEl.style.opacity='0'; hoverCell=null; isPainting=false; draw(); });
+function endStroke() {
+  isPainting=false; lastKey=null; lastPaintCell=null; strokeSnapshot=null; strokeChanged=false;
+}
+
+canvas.addEventListener('mouseup', () => { endStroke(); isPanning=false; cw.style.cursor=tool==='pan'?'grab':'crosshair'; draw(); });
+canvas.addEventListener('mouseleave', () => { cbEl.style.opacity='0'; hoverCell=null; endStroke(); draw(); });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
@@ -28,9 +32,9 @@ canvas.addEventListener('wheel', e => {
   setZoom(zoom*(e.deltaY<0?1.12:1/1.12),sx,sy);
 }, {passive:false});
 
-canvas.addEventListener('touchstart', e => { if(e.touches.length===1){isPainting=true;lastKey=null;paintMode='add';const [sx,sy]=getPos(e);paintAt(sx,sy);} }, {passive:true});
+canvas.addEventListener('touchstart', e => { if(e.touches.length===1){isPainting=true;lastKey=null;lastPaintCell=null;strokeSnapshot=snap();strokeChanged=false;paintMode='add';const [sx,sy]=getPos(e);paintAt(sx,sy);} }, {passive:true});
 canvas.addEventListener('touchmove', e => { if(e.touches.length===1&&isPainting){const [sx,sy]=getPos(e);paintAt(sx,sy);} }, {passive:true});
-canvas.addEventListener('touchend', () => { isPainting=false; });
+canvas.addEventListener('touchend', () => { endStroke(); });
 
 document.addEventListener('keydown', e => {
   if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!e.shiftKey){e.preventDefault();document.getElementById('undoBtn').click()}
@@ -43,7 +47,7 @@ const sideToggle = document.getElementById('sideToggle');
 sideToggle.addEventListener('click', () => {
   sidebarOpen = !sidebarOpen;
   document.querySelector('.app').classList.toggle('sidebar-closed', !sidebarOpen);
-  sideToggle.textContent = sidebarOpen ? '‹' : '›';
-  sideToggle.title = sidebarOpen ? 'Close sidebar' : 'Open sidebar';
+  sideToggle.textContent = sidebarOpen ? 'v' : '^';
+  sideToggle.title = sidebarOpen ? 'Close panel' : 'Open panel';
   setTimeout(draw, 230);
 });

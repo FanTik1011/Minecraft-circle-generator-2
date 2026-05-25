@@ -23,6 +23,7 @@ function buildBlockPalette(containerId, selectedIndex, onSelect) {
 buildBlockPalette('basePal', circleBlock, (i, name) => {
   circleBlock = i;
   document.getElementById('baseBlockName').textContent = name;
+  closeBaseBlockPopup();
 });
 
 buildBlockPalette('paintPal', selColor, (i, name) => {
@@ -53,4 +54,31 @@ BLOCKS.forEach((b, i) => {
     draw();
   };
   img.src = MC_ASSET_BASE + b.file;
+});
+
+const baseBlockPicker = document.getElementById('baseBlockPicker');
+const baseBlockPopup = document.getElementById('baseBlockPopup');
+const baseBlockClose = document.getElementById('baseBlockClose');
+
+function openBaseBlockPopup() {
+  baseBlockPopup.classList.add('open');
+  baseBlockPopup.setAttribute('aria-hidden', 'false');
+}
+
+function closeBaseBlockPopup() {
+  baseBlockPopup.classList.remove('open');
+  baseBlockPopup.setAttribute('aria-hidden', 'true');
+}
+
+baseBlockPicker.addEventListener('click', e => {
+  e.stopPropagation();
+  baseBlockPopup.classList.toggle('open');
+  baseBlockPopup.setAttribute('aria-hidden', baseBlockPopup.classList.contains('open') ? 'false' : 'true');
+});
+
+baseBlockClose.addEventListener('click', closeBaseBlockPopup);
+baseBlockPopup.addEventListener('click', e => e.stopPropagation());
+document.addEventListener('click', closeBaseBlockPopup);
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') closeBaseBlockPopup();
 });

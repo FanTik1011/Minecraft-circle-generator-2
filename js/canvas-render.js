@@ -215,16 +215,63 @@ function getPos(e) {
   return [t.clientX-r.left, t.clientY-r.top];
 }
 
+function cellsBetween(x0, y0, x1, y1) {
+  const cells = [];
+  let dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+  let dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+
+  while (true) {
+    cells.push([x0, y0]);
+    if (x0 === x1 && y0 === y1) break;
+    const e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x0 += sx; }
+    if (e2 <= dx) { err += dx; y0 += sy; }
+  }
+
+  return cells;
+}
+
+function paintCell(bx, by) {
+  const k = bx+','+by;
+  if(k === lastKey) return false;
+  lastKey = k;
+  const mirrors = getSymmetryMirrors(bx, by);
+  const changed = mirrors.some(mk => {
+    if(paintMode === 'add') return customBlocks.get(mk) !== selColor || customErased.has(mk);
+    return customBlocks.has(mk) || !customErased.has(mk);
+  });
+  if(!changed) return false;
+
+  if(!strokeChanged) {
+    pushU(strokeSnapshot || snap());
+    strokeChanged = true;
+  }
+
+  mirrors.forEach(mk => {
+    if(paintMode === 'add') {
+      customBlocks.set(mk, selColor);
+      customErased.delete(mk);
+    } else {
+      customBlocks.delete(mk);
+      customErased.add(mk);
+    }
+  });
+  return changed;
+}
+
 function paintAt(sx, sy) {
   const [bx,by] = s2w(sx,sy);
-  const k = bx+','+by;
-  if(k === lastKey) return;
-  lastKey = k;
-  pushU(snap());
-  const mirrors = getSymmetryMirrors(bx, by);
-  mirrors.forEach(mk => {
-    if(paintMode === 'add') { customBlocks.set(mk, selColor); customErased.delete(mk); }
-    else { customBlocks.delete(mk); customErased.add(mk); }
+  const cells = lastPaintCell
+    ? cellsBetween(lastPaintCell[0], lastPaintCell[1], bx, by)
+    : [[bx, by]];
+
+  let changed = false;
+  cells.forEach(([cx, cy]) => {
+    if(paintCell(cx, cy)) changed = true;
   });
+
+  lastPaintCell = [bx, by];
+  if(!changed) return;
   draw();
 }

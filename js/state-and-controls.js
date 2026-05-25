@@ -19,6 +19,9 @@ let customBlocks = new Map();
 let customErased = new Set();
 let undoStack = [], redoStack = [];
 let lastKey = null;
+let lastPaintCell = null;
+let strokeSnapshot = null;
+let strokeChanged = false;
 
 function getSymmetryMirrors(bx, by) {
   const sx = document.getElementById('symX').checked;
@@ -95,4 +98,4 @@ const zslider = document.getElementById('zslider');
 zslider.addEventListener('input', e => { setZoom(parseInt(e.target.value)/100); });
 document.getElementById('zin').onclick = () => setZoom(zoom*1.25);
 document.getElementById('zout').onclick = () => setZoom(zoom/1.25);
-document.getElementById('zreset').onclick = resetView;
+document.getElementById('zreset').onclick = () => resetView();

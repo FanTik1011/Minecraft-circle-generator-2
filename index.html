@@ -92,12 +92,24 @@
   </div>
 
 
-  <div class="ss">
+  <div class="ss circle-block-section">
     <div class="st-row"><span class="st-icon">🧱</span><div class="st">Circle block</div></div>
-    <div class="ctrl">
-      <div class="ch"><span class="cl">Generated circle uses</span><span class="cn" id="baseBlockName">Stone</span></div>
+    <div class="material-row">
+      <span class="cl">Generated circle uses</span>
+      <button class="material-btn" id="baseBlockPicker" type="button">
+        <span id="baseBlockName">Stone</span>
+      </button>
     </div>
-    <div class="pal" id="basePal"></div>
+    <div class="block-popup" id="baseBlockPopup" aria-hidden="true">
+      <div class="popup-head">
+        <div>
+          <div class="popup-title">Circle material</div>
+          <div class="popup-subtitle">Pick the block used by generated shapes</div>
+        </div>
+        <button class="popup-close" id="baseBlockClose" type="button" title="Close">x</button>
+      </div>
+      <div class="pal popup-pal" id="basePal"></div>
+    </div>
   </div>
 
   <div class="ss">
@@ -117,7 +129,7 @@
     </div>
   </div>
 </aside>
-<button class="side-toggle" id="sideToggle" title="Toggle sidebar">‹</button>
+<button class="side-toggle" id="sideToggle" title="Toggle panel">v</button>
 
 <div class="cw" id="cw">
   <canvas id="mc"></canvas>
