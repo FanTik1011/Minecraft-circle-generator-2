@@ -12,6 +12,7 @@ const BASE = 14;
 const cs = () => Math.max(2, Math.round(BASE * zoom));
 let panX = 0, panY = 0;
 let hoverCell = null;
+let sidebarOpen = true;
 let spaceDown = false, isPanning = false, isPainting = false, paintMode = 'add';
 let panStart = {x:0,y:0,px:0,py:0};
 let customBlocks = new Map();

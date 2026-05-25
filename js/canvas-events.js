@@ -42,3 +42,12 @@ document.addEventListener('keydown', e => {
   if(e.code==='Space'&&!spaceDown){spaceDown=true;cw.style.cursor='grab'}
 });
 document.addEventListener('keyup', e => { if(e.code==='Space'){spaceDown=false;cw.style.cursor=tool==='pan'?'grab':'crosshair';} });
+
+const sideToggle = document.getElementById('sideToggle');
+sideToggle.addEventListener('click', () => {
+  sidebarOpen = !sidebarOpen;
+  document.querySelector('.app').classList.toggle('sidebar-closed', !sidebarOpen);
+  sideToggle.textContent = sidebarOpen ? 'v' : '^';
+  sideToggle.title = sidebarOpen ? 'Close panel' : 'Open panel';
+  setTimeout(draw, 230);
+});
